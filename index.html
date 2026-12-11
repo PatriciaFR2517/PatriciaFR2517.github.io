@@ -14,8 +14,8 @@ header{position:sticky;top:0;z-index:5;background:#081426cc;backdrop-filter:blur
 nav{display:flex;gap:1.2rem;align-items:center;font-weight:600}nav a{color:var(--ink);text-decoration:none}nav a:hover{color:var(--a)}
 #lg{background:none;border:1.5px solid var(--ln);color:var(--ink);border-radius:99px;padding:.2rem .7rem;font:600 .9rem inherit;cursor:pointer}
 .hero{position:relative;overflow:hidden;padding:5rem 0 9rem}
-h1{font-size:clamp(3rem,9vw,6.4rem);font-weight:800;letter-spacing:-.035em}
-.ch{display:inline-block;opacity:0;transform:translateY(.6em);animation:up .7s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i)*45ms)}
+h1{font-size:clamp(2.8rem,7.5vw,5.6rem);font-weight:800;letter-spacing:-.035em}
+.wd{display:inline-block;white-space:nowrap}.ch{display:inline-block;opacity:0;transform:translateY(.6em);animation:up .7s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i)*45ms)}
 @keyframes up{to{opacity:1;transform:none}}
 .sub{font:600 1.5rem var(--h);margin:1.2rem 0 .4rem;min-height:2em}.sub b{color:var(--a)}.sub b::after{content:'|';animation:bl 1s steps(1) infinite;color:var(--o)}
 @keyframes bl{50%{opacity:0}}.meta{color:var(--mu);margin:0 0 1.8rem}
@@ -87,7 +87,7 @@ html.js .rv{opacity:0;transform:translateY(28px);transition:opacity .8s,transfor
 <footer><div class="w">© 2026 Patricia Fopiani</div></footer>
 <script>
 (function(){var h=document.getElementById('nm'),t=h.textContent;h.setAttribute('aria-label',t);h.textContent='';
-t.split('').forEach(function(c,i){var s=document.createElement('span');s.className='ch';s.setAttribute('aria-hidden','true');s.style.setProperty('--i',i);s.textContent=c===' '?'\u00a0':c;h.appendChild(s)});
+var ws=t.split(' '),n=0;ws.forEach(function(w,wi){var g=document.createElement('span');g.className='wd';g.setAttribute('aria-hidden','true');w.split('').forEach(function(c){var s=document.createElement('span');s.className='ch';s.style.setProperty('--i',n++);s.textContent=c;g.appendChild(s)});h.appendChild(g);if(wi<ws.length-1){h.appendChild(document.createTextNode(' '));n++}});
 var R=['React','Next.js','TypeScript','Python','Flask'],el=document.getElementById('ty'),ri=0,ci=R[0].length,del=true,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function tick(){var w=R[ri];if(del){ci--;if(ci<=0){del=false;ri=(ri+1)%R.length;ci=0}}else{ci++;if(ci>=R[ri].length)del=true}
 el.textContent=R[ri].slice(0,ci);setTimeout(tick,del&&ci===R[ri].length?1400:del?50:90)}
