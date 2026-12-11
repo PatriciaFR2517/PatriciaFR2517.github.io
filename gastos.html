@@ -1,0 +1,27 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gastos · Demo</title><link rel="stylesheet" href="../demo.css">
+<style>.prog{height:10px;background:var(--bg);border-radius:9px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--a);transition:width .6s}.prog i.over{background:#ff6b6b}
+.bars{display:flex;gap:1rem;align-items:flex-end}.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:.85rem;color:var(--mu)}
+.bar i{display:block;background:linear-gradient(var(--a),#2a8fb5);border-radius:6px 6px 0 0;transition:height .6s;min-height:2px;margin:.3rem 0}</style></head>
+<body><main class="app"><a class="back" href="../index.html">← Portfolio</a><h1>Gastos del mes</h1>
+<div class="pan"><div class="row"><span>Presupuesto mensual (€)</span><input id="b" type="number" min="0" aria-label="Presupuesto" style="max-width:130px;flex:none"></div>
+<div class="prog"><i id="p"></i></div><p class="mu" id="r"></p></div>
+<form id="f"><input id="n" placeholder="Concepto" required><input id="a" type="number" step=".01" min=".01" placeholder="Importe" aria-label="Importe" required style="max-width:120px"><select id="c" aria-label="Categoría"></select><button>Añadir</button></form>
+<div class="pan"><div class="bars" id="bars"></div></div><div class="pan" id="l"></div></main>
+<script>
+const C=['Comida','Transporte','Ocio','Casa'],$=s=>document.querySelector(s),E=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'});
+function ld(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v===null?d:v}catch(e){return d}}
+let D=ld('g',[{n:'Supermercado',a:54.3,c:0},{n:'Abono de bus',a:30,c:1},{n:'Cine',a:9.5,c:2},{n:'Alquiler',a:420,c:3}]),B=ld('b',600);
+const sv=()=>{try{localStorage.setItem('g',JSON.stringify(D));localStorage.setItem('b',JSON.stringify(B))}catch(e){}};
+$('#c').innerHTML=C.map((x,i)=>'<option value="'+i+'">'+x+'</option>').join('');$('#b').value=B;
+$('#b').oninput=e=>{B=+e.target.value||0;sv();draw()};
+$('#f').onsubmit=e=>{e.preventDefault();D.push({n:$('#n').value.trim(),a:+$('#a').value,c:+$('#c').value});$('#n').value='';$('#a').value='';sv();draw()};
+function draw(){const T=D.reduce((s,x)=>s+x.a,0),by=C.map((_,i)=>D.filter(x=>x.c===i).reduce((s,x)=>s+x.a,0)),mx=Math.max(...by,1),p=$('#p');
+p.style.width=Math.min(100,B?T/B*100:0)+'%';p.className=T>B?'over':'';
+$('#r').textContent=T>B?'Te has pasado '+E.format(T-B):'Llevas '+E.format(T)+' y te quedan '+E.format(B-T);
+$('#bars').innerHTML=by.map((v,i)=>'<div class="bar"><small>'+E.format(v)+'</small><i style="height:'+Math.round(v/mx*110)+'px"></i>'+C[i]+'</div>').join('');
+const l=$('#l');l.textContent='';if(!D.length)l.textContent='Aún no hay gastos. Añade el primero arriba.';
+D.forEach((x,i)=>{const r=document.createElement('div'),s=document.createElement('span'),m=document.createElement('b'),b=document.createElement('button');
+r.className='row';s.textContent=x.n+' · '+C[x.c];m.textContent=E.format(x.a);b.className='x';b.textContent='×';b.setAttribute('aria-label','Borrar gasto');
+b.onclick=()=>{D.splice(i,1);sv();draw()};r.append(s,m,b);l.append(r)})}
+draw();
+</script></body></html>

@@ -1,0 +1,24 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hábitos · Demo</title><link rel="stylesheet" href="../demo.css">
+<style>.days{display:flex;gap:.3rem}.dy{background:var(--bg);color:var(--mu);border:1px solid var(--ln);width:36px;height:36px;padding:0;border-radius:50%}.dy.on{background:var(--a);color:#042;border-color:var(--a)}.dy.td{box-shadow:0 0 0 2px var(--o)}.nm{flex:1;min-width:150px}</style></head>
+<body><main class="app"><a class="back" href="../index.html">← Portfolio</a><h1>Hábitos</h1><p class="mu" id="s"></p>
+<form id="f"><input id="n" placeholder="Nuevo hábito, p. ej. Leer 20 minutos" aria-label="Nuevo hábito" required><button>Añadir</button></form>
+<p class="mu">Marca los últimos 7 días. La racha cuenta los días seguidos hasta hoy.</p><div class="pan" id="l"></div></main>
+<script>
+const $=s=>document.querySelector(s),k=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),W=['D','L','M','X','J','V','S'];
+const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return d});
+let H=null;try{H=JSON.parse(localStorage.getItem('h'))}catch(e){}
+if(!H){H=[{n:'Estudiar 1 hora',d:{}},{n:'Caminar 20 minutos',d:{}},{n:'Leer en inglés',d:{}}];H[0].d[k(days[4])]=1;H[0].d[k(days[5])]=1}
+const sv=()=>{try{localStorage.setItem('h',JSON.stringify(H))}catch(e){}};
+function st(h){let n=0,d=new Date();if(!h.d[k(d)])d.setDate(d.getDate()-1);while(h.d[k(d)]){n++;d.setDate(d.getDate()-1)}return n}
+function draw(){const l=$('#l'),t=k(new Date());let done=0;l.textContent='';
+H.forEach((h,i)=>{if(h.d[t])done++;const r=document.createElement('div'),n=document.createElement('span'),g=document.createElement('div'),s=document.createElement('b'),x=document.createElement('button');
+r.className='row';n.className='nm';n.textContent=h.n;g.className='days';
+days.forEach(d=>{const key=k(d),b=document.createElement('button');b.className='dy'+(h.d[key]?' on':'')+(key===t?' td':'');b.textContent=W[d.getDay()];
+b.setAttribute('aria-pressed',h.d[key]?'true':'false');b.setAttribute('aria-label',h.n+', '+d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric'}));
+b.onclick=()=>{if(h.d[key])delete h.d[key];else h.d[key]=1;sv();draw()};g.append(b)});
+s.textContent='Racha: '+st(h);x.className='x';x.textContent='×';x.setAttribute('aria-label','Borrar hábito');x.onclick=()=>{H.splice(i,1);sv();draw()};
+r.append(n,g,s,x);l.append(r)});
+$('#s').textContent=H.length?'Hoy: '+done+' de '+H.length+' completados':'Aún no tienes hábitos. Añade el primero arriba.'}
+$('#f').onsubmit=e=>{e.preventDefault();const v=$('#n').value.trim();if(v){H.push({n:v,d:{}});$('#n').value='';sv();draw()}};
+draw();
+</script></body></html>
